@@ -31,6 +31,8 @@ defineProps<{ step: Step; total: number }>();
         :marked="step.marked"
         :primes="step.primes"
         :changed-columns="step.changedColumns"
+        :calculations="step.calculations"
+        :theta="step.theta"
         :caption="`Матрица: ${step.title}`"
       />
     </div>

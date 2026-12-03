@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatNumber, type Matrix } from "../lib/mack";
+import { formatNumber, type Matrix, type Calculation } from "../lib/mack";
 
 withDefaults(
   defineProps<{
@@ -9,6 +9,8 @@ withDefaults(
     primes?: boolean[][];
     changedColumns?: number[];
     caption?: string;
+    calculations?: Calculation[];
+    theta?: number;
   }>(),
   {
     selected: () => [],
@@ -16,6 +18,7 @@ withDefaults(
     primes: () => [],
     changedColumns: () => [],
     caption: "Матрица затрат",
+    calculations: () => [],
   },
 );
 </script>
@@ -45,6 +48,13 @@ withDefaults(
               >, отмечен плюсом</span
             >
           </th>
+          <th
+            v-if="calculations.length"
+            class="theta-column-heading"
+            scope="col"
+          >
+            aᵢ − bᵢ
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -72,6 +82,32 @@ withDefaults(
               <span v-if="selected[i] === j" class="sr-only">, подчёркнут</span>
               <span v-if="primes[i]?.[j]" class="sr-only">, со штрихом</span>
             </span>
+          </td>
+          <td
+            v-if="calculations.length"
+            class="theta-column"
+            :class="{
+              'minimum-row':
+                calculations.find((item) => item.row === i)?.difference ===
+                theta,
+            }"
+          >
+            <template v-if="calculations.some((item) => item.row === i)">
+              {{
+                formatNumber(
+                  calculations.find((item) => item.row === i)!.difference,
+                )
+              }}
+              <span
+                v-if="
+                  calculations.find((item) => item.row === i)!.difference ===
+                  theta
+                "
+                class="minimum-tag"
+                >min</span
+              >
+            </template>
+            <span v-else aria-label="Строка не участвует в расчёте">—</span>
           </td>
         </tr>
       </tbody>

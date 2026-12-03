@@ -179,15 +179,6 @@ strong {
   border-radius: 4px;
   background: var(--green);
 }
-.header-note {
-  font-size: 0.75rem;
-  border: 1px solid #dbe5de;
-  background: #ecf1ed;
-  border-radius: 6px;
-  padding: 7px 11px;
-  color: #53675b;
-  white-space: nowrap;
-}
 .hero {
   display: flex;
   align-items: center;
@@ -475,39 +466,6 @@ select {
   font-size: 0.65rem;
   color: #8b978e;
   margin-top: 12px;
-}
-.understanding-note {
-  display: flex;
-  gap: 12px;
-  padding: 24px 9px 24px 6px;
-  color: #6a7b6e;
-}
-.note-icon {
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-weight: bold;
-  display: grid;
-  place-items: center;
-  flex: 0 0 21px;
-  height: 21px;
-  margin-top: 2px;
-  border: 1px solid #98b09e;
-  border-radius: 50%;
-  color: #63806a;
-  font-size: 0.85rem;
-}
-.understanding-note h3 {
-  color: #4d6754;
-  font-size: 0.875rem;
-  margin-bottom: 7px;
-}
-.understanding-note p {
-  font-size: 0.8125rem;
-  line-height: 1.8;
-  margin-bottom: 12px;
-}
-.understanding-note .text-button {
-  font-size: 0.8125rem;
 }
 .solution-toolbar {
   padding: 22px 26px;
@@ -944,21 +902,6 @@ select {
 .result-footer .text-button {
   font-size: 0.75rem;
 }
-.site-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  border-top: 1px solid #dfe7e1;
-  margin-top: 48px;
-  padding: 22px 0 28px;
-  color: #8b978e;
-  font-size: 0.6875rem;
-}
-.footer-divider {
-  padding: 0 12px;
-  color: #bdc7bf;
-}
 .import-area {
   padding: 15px;
   background: #f5f8f6;
@@ -1230,9 +1173,6 @@ select {
     height: 88px;
     gap: 18px;
   }
-  .header-note {
-    display: none;
-  }
   .site-header nav {
     margin-left: auto;
     margin-right: 0;
@@ -1251,16 +1191,10 @@ select {
     grid-template-columns: 1fr;
   }
   .input-column {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 220px;
-    gap: 20px;
-    align-items: start;
+    display: block;
   }
   .input-card {
     padding: 24px;
-  }
-  .understanding-note {
-    padding-top: 20px;
   }
   .input-matrix {
     max-width: 450px;
@@ -1293,13 +1227,6 @@ select {
   .result-footer {
     margin: 0 -26px;
     padding: 15px 26px;
-  }
-  .site-footer {
-    font-size: 0.6875rem;
-    align-items: start;
-  }
-  .site-footer > span:last-child {
-    text-align: right;
   }
   .theory-layout {
     grid-template-columns: 1fr;
@@ -1365,9 +1292,6 @@ select {
   }
   .input-column {
     display: block;
-  }
-  .understanding-note {
-    display: none;
   }
   .input-card {
     padding: 20px;
@@ -1475,17 +1399,6 @@ select {
   .calculation-table th {
     padding: 8px;
   }
-  .site-footer {
-    margin-top: 30px;
-    display: block;
-    line-height: 1.8;
-  }
-  .site-footer > span {
-    display: block;
-  }
-  .site-footer > span:last-child {
-    text-align: left;
-  }
   .theory-card {
     padding: 23px;
   }
@@ -1529,7 +1442,6 @@ select {
   .site-header,
   .hero,
   .workspace,
-  .site-footer,
   .theory-layout {
     display: none !important;
   }
@@ -1614,5 +1526,65 @@ select {
   }
   .step-progress {
     display: none;
+  }
+}
+
+/* Direct navigation and per-row theta candidates. */
+main {
+  padding-bottom: 36px;
+}
+.answer-button {
+  width: 100%;
+  margin-top: 16px;
+}
+.result-card {
+  scroll-margin-top: 24px;
+}
+.step-jump {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px 26px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+.step-jump label {
+  font-weight: 700;
+}
+.step-jump input {
+  width: 76px;
+  padding: 8px;
+  border: 1px solid #d5e1d9;
+  border-radius: 6px;
+  background: white;
+  color: inherit;
+}
+.step-jump input[aria-invalid="true"] {
+  border-color: #a03d30;
+}
+.step-jump > span {
+  color: var(--muted);
+}
+.step-jump .error-message {
+  flex-basis: 100%;
+  margin: 0;
+}
+.cost-matrix .theta-column-heading {
+  min-width: 88px;
+  color: var(--green);
+}
+.cost-matrix .theta-column {
+  border-left: 2px solid #c4d9ca;
+  background: #f1f6f3;
+  font-weight: 650;
+}
+.cost-matrix .theta-column.minimum-row {
+  background: #dfeee3;
+  color: var(--green);
+}
+@media (max-width: 580px) {
+  .step-jump {
+    padding: 16px 18px;
   }
 }

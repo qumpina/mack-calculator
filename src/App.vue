@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
+import { downloadSolutionPdf } from "./lib/downloadPdf";
 import CostMatrix from "./components/CostMatrix.vue";
 import SolutionStep from "./components/SolutionStep.vue";
 import {
@@ -34,6 +35,15 @@ try {
 const size = computed(() => raw.value.length);
 const solution = ref<Solution | null>(solveMack(parseMatrix(raw.value)));
 const activeStep = ref(0);
+const stepNumber = ref("1");
+const stepError = ref("");
+const resultCard = ref<HTMLElement | null>(null);
+const pdfBusy = ref(false);
+const pdfError = ref("");
+watch(activeStep, (index) => {
+  stepNumber.value = String(index + 1);
+  stepError.value = "";
+});
 const view = ref<"steps" | "all">("steps");
 const page = ref<"calculator" | "theory">("calculator");
 const error = ref("");
@@ -62,6 +72,9 @@ watch(
   () => {
     solution.value = null;
     activeStep.value = 0;
+    stepNumber.value = "1";
+    stepError.value = "";
+    pdfError.value = "";
     dirty.value = true;
     error.value = "";
     notice.value = "";
@@ -87,6 +100,8 @@ function example() {
 }
 function calculate() {
   error.value = "";
+  stepNumber.value = "1";
+  stepError.value = "";
   try {
     solution.value = solveMack(parseMatrix(raw.value));
     activeStep.value = 0;
@@ -121,8 +136,38 @@ function pasteMatrix(event: ClipboardEvent) {
   importMatrix();
   if (importError.value) importOpen.value = true;
 }
-function printSolution() {
-  window.print();
+async function showAnswer() {
+  if (!solution.value) calculate();
+  await nextTick();
+  resultCard.value?.scrollIntoView({ block: "start" });
+  resultCard.value?.focus({ preventScroll: true });
+}
+function jumpToStep() {
+  const number = Number(stepNumber.value);
+  if (
+    !solution.value ||
+    !Number.isInteger(number) ||
+    number < 1 ||
+    number > solution.value.steps.length
+  ) {
+    stepError.value = `Введите целый номер от 1 до ${solution.value?.steps.length ?? 1}.`;
+    return;
+  }
+  activeStep.value = number - 1;
+  stepError.value = "";
+  view.value = "steps";
+}
+async function savePdf() {
+  if (!solution.value || pdfBusy.value) return;
+  pdfBusy.value = true;
+  pdfError.value = "";
+  try {
+    await downloadSolutionPdf(solution.value);
+  } catch {
+    pdfError.value = "Не удалось скачать PDF. Попробуйте ещё раз.";
+  } finally {
+    pdfBusy.value = false;
+  }
 }
 const phases = [
   "Минимумы",
@@ -175,7 +220,6 @@ function plural(count: number, forms: [string, string, string]) {
           Как это работает
         </button>
       </nav>
-      <span class="header-note">Учебный проект</span>
     </header>
 
     <main>
@@ -313,20 +357,14 @@ function plural(count: number, forms: [string, string, string]) {
                 >Решить задачу
               </button>
               <p class="local-note">Вычисления выполняются в вашем браузере</p>
+              <button
+                class="button secondary answer-button"
+                :disabled="!!validation"
+                @click="showAnswer"
+              >
+                Посмотреть ответ
+              </button>
               <p v-if="notice" class="notice" role="status">{{ notice }}</p>
-            </section>
-            <section class="understanding-note">
-              <span class="note-icon" aria-hidden="true">i</span>
-              <div>
-                <h3>Важен не только ответ</h3>
-                <p>
-                  Следите, как меняются отметки и матрица. Стоимость назначения
-                  всегда считается по исходным данным.
-                </p>
-                <button class="text-button" @click="page = 'theory'">
-                  Разобраться в методе
-                </button>
-              </div>
             </section>
           </aside>
 
@@ -358,6 +396,31 @@ function plural(count: number, forms: [string, string, string]) {
                 </div>
               </div>
               <template v-if="solution && current">
+                <form class="step-jump" @submit.prevent="jumpToStep" novalidate>
+                  <label for="step-number">Номер шага</label>
+                  <input
+                    id="step-number"
+                    v-model="stepNumber"
+                    type="number"
+                    min="1"
+                    :max="solution.steps.length"
+                    step="1"
+                    :aria-invalid="!!stepError"
+                    :aria-describedby="stepError ? 'step-error' : 'step-range'"
+                  />
+                  <span id="step-range">из {{ solution.steps.length }}</span>
+                  <button class="button secondary small" type="submit">
+                    Перейти
+                  </button>
+                  <p
+                    v-if="stepError"
+                    id="step-error"
+                    class="error-message"
+                    role="alert"
+                  >
+                    {{ stepError }}
+                  </p>
+                </form>
                 <div class="legend" aria-label="Обозначения">
                   <span
                     ><b class="legend-underline">8</b> выбранный минимум</span
@@ -451,6 +514,8 @@ function plural(count: number, forms: [string, string, string]) {
             <section
               v-if="solution"
               class="card result-card"
+              ref="resultCard"
+              tabindex="-1"
               aria-labelledby="result-title"
             >
               <div class="result-heading">
@@ -533,10 +598,18 @@ function plural(count: number, forms: [string, string, string]) {
                       "итераций",
                     ])
                   }}</span
-                ><button class="text-button" @click="printSolution">
-                  Печать / PDF
+                ><button
+                  class="text-button"
+                  :disabled="pdfBusy"
+                  :aria-busy="pdfBusy"
+                  @click="savePdf"
+                >
+                  {{ pdfBusy ? "Подготовка PDF…" : "Скачать PDF" }}
                 </button>
               </div>
+              <p v-if="pdfError" class="error-message" role="alert">
+                {{ pdfError }}
+              </p>
             </section>
           </div>
         </div>
@@ -679,11 +752,5 @@ function plural(count: number, forms: [string, string, string]) {
         />
       </section>
     </main>
-    <footer class="site-footer">
-      <span
-        >методмака <span class="footer-divider">/</span> Учиться, понимая каждый
-        шаг</span
-      ><span>По материалам пособия ММиМИО · § 11</span>
-    </footer>
   </div>
 </template>
